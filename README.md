@@ -1,6 +1,6 @@
 # 科工助手（KgTools）
 
-面向湖南科工在校学生的轻量 Android 工具 App。
+面向科工在校学生的轻量 Android 工具 App。
 
 - 应用名称：科工助手
 - 包名：`com.mchx.kgtools`
