@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_dorm"
+        android:icon="@drawable/ic_dorm"
+        android:title="@string/tab_dorm" />
+    <item
+        android:id="@+id/nav_class"
+        android:icon="@drawable/ic_class"
+        android:title="@string/tab_class" />
+    <item
+        android:id="@+id/nav_leave"
+        android:icon="@drawable/ic_leave"
+        android:title="@string/tab_leave" />
+    <item
+        android:id="@+id/nav_me"
+        android:icon="@drawable/ic_person"
+        android:title="@string/tab_me" />
+</menu>

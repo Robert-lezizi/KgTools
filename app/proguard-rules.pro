@@ -1,0 +1,4 @@
+-keepattributes Signature
+-keep class com.mchx.kgtools.data.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**
