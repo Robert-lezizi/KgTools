@@ -30,6 +30,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** 查寝 */
+
 class DormFragment : Fragment() {
 
     private var _binding: FragmentDormBinding? = null
@@ -79,7 +81,6 @@ class DormFragment : Fragment() {
         if (prefs.roomId.isBlank()) getString(R.string.dorm_day_student)
         else "${prefs.buildingName} ${prefs.roomName}"
 
-    /** 只在「走读 / 通知权限异常 / 精确闹钟未允许」时显示顶部提示，一切正常就整块隐藏。 */
     private fun updateNotifyTip() {
         val context = requireContext()
         val tip = binding.tvNotifyTip
@@ -180,7 +181,7 @@ class DormFragment : Fragment() {
                     Scheduler.nextTriggerText(prefs, 2)
                 )
             } catch (e: Exception) {
-                // 接口错误展示服务端提示，其余异常（解析、空值等）统一展示友好文案
+
                 binding.tvError.text = (e as? KgApi.ApiException)?.message
                     ?: getString(R.string.common_network_error)
                 binding.tvError.visibility = View.VISIBLE

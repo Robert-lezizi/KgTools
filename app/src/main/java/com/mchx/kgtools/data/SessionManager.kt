@@ -2,6 +2,8 @@ package com.mchx.kgtools.data
 
 import android.content.Context
 
+/** 登录态 */
+
 class SessionManager(context: Context) {
 
     private val prefs = Prefs(context)

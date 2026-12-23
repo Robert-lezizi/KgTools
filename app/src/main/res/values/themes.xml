@@ -52,7 +52,6 @@
         <item name="android:textSize">12sp</item>
     </style>
 
-    <!-- 时间滚轮：让 NumberPicker 的选中项使用主题色 -->
     <style name="ThemeOverlay.Kg.NumberPicker" parent="ThemeOverlay.Material3">
         <item name="android:colorAccent">@color/primary</item>
         <item name="android:textColorPrimary">@color/text_primary</item>

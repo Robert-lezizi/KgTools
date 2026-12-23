@@ -11,13 +11,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
-/**
- * 基于 GitHub Releases 的更新检测。
- *
- * 只有 GitHub 上真正发布过 Release 之后才会生效：
- *   - tag 必须写成 vX.Y.Z（例如 v1.1.1），不要勾选 pre-release；
- *   - Release 里附上 apk 文件，用户自己在 Release 页面点下载。
- */
+/** 版本检测 */
+
 object UpdateChecker {
 
     const val GITHUB_OWNER = "Robert-lezizi"
@@ -27,28 +22,24 @@ object UpdateChecker {
     private const val USER_AGENT = "KgTools-Android"
 
     data class UpdateInfo(
-        /** 去掉前缀 v 的版本号，例如 1.1.1 */
+
         val version: String,
-        /** Release 页面地址，用户在这里点 APK 附件下载 */
+
         val pageUrl: String,
-        /** Release 说明正文 */
+
         val notes: String
     )
 
     sealed class Result {
-        /** 有新版本。 */
+
         data class Found(val info: UpdateInfo) : Result()
 
-        /** 已是最新（含 GitHub 上 tag 不高于本地的情况）。 */
         object UpToDate : Result()
 
-        /** 仓库或 Release 还不存在（GitHub 返回 404），多见于刚开源还没发版。 */
         object NotPublished : Result()
 
-        /** 没有填仓库地址，直接跳过，不发任何请求。 */
         object NotConfigured : Result()
 
-        /** 断网、超时、限流、解析失败等。 */
         object Failed : Result()
     }
 
@@ -59,15 +50,8 @@ object UpdateChecker {
             .build()
     }
 
-    /** 没配置仓库地址时直接跳过检测，不发任何请求。 */
     fun isConfigured(): Boolean = GITHUB_OWNER.isNotBlank() && GITHUB_REPO.isNotBlank()
 
-    /**
-     * 请求 GitHub Releases 最新版本并与本地版本比较。
-     *
-     * 未认证的 GitHub API 限流是 60 次/小时/IP，所以调用方要做节流，
-     * 不要在每次 onResume 都直接打这个接口。
-     */
     suspend fun check(): Result = withContext(Dispatchers.IO) {
         if (!isConfigured()) return@withContext Result.NotConfigured
         try {
@@ -107,11 +91,6 @@ object UpdateChecker {
         }
     }
 
-    /**
-     * 语义化版本比较：返回 > 0 表示 a 比 b 新。
-     *
-     * 1.0.10 > 1.0.9，1.1 == 1.1.0，v1.2.0-beta 按 1.2.0 处理，缺位补 0。
-     */
     fun compareVersion(a: String, b: String): Int {
         val pa = numbers(a)
         val pb = numbers(b)
@@ -124,7 +103,6 @@ object UpdateChecker {
         return 0
     }
 
-    /** 去掉 v 前缀与 -beta / +build 之类的后缀。 */
     private fun normalize(version: String): String = version.trim()
         .removePrefix("v")
         .removePrefix("V")
@@ -136,7 +114,6 @@ object UpdateChecker {
             part.takeWhile { it.isDigit() }.toIntOrNull() ?: 0
         }
 
-    /** 用系统浏览器打开 Release 页面，让用户自己点页面上的 APK 下载。 */
     fun openReleasePage(context: Context, info: UpdateInfo): Boolean = try {
         context.startActivity(
             Intent(Intent.ACTION_VIEW, Uri.parse(info.pageUrl))

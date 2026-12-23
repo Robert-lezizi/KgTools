@@ -14,22 +14,19 @@ import com.mchx.kgtools.data.Prefs
 import com.mchx.kgtools.data.Repository
 import com.mchx.kgtools.util.Fmt
 
+/** 查寝巡检 */
+
 class DormCheckWorker(
     appContext: Context,
     params: WorkerParameters
 ) : Worker(appContext, params) {
 
     private companion object {
-        /** 记录没生成时持续重试：5 分钟一次，最多约 1 小时。 */
+
         const val MAX_ATTEMPTS = 12
         const val FOREGROUND_ID = 2001
     }
 
-    /**
-     * Android 12+ 上，加急任务（setExpedited）会以前台服务方式运行，
-     * 必须提供 ForegroundInfo，否则 WorkManager 会直接判定任务失败 ——
-     * 之前没实现，闹钟一响任务就失败，通知永远出不来。
-     */
     override fun getForegroundInfo(): ForegroundInfo {
         Notifier.ensureChannels(applicationContext)
         val builder = NotificationCompat.Builder(applicationContext, Notifier.CHANNEL_WORK)
@@ -80,7 +77,6 @@ class DormCheckWorker(
             return Result.success()
         }
 
-        // 闹钟/备份任务带明确 session，允许在窗口外执行；周期兜底和打开 App 补发要在窗口内。
         val explicit = requested == 1 || requested == 2
         if (!force && !explicit && !catchUp &&
             !Scheduler.withinWindow(prefs, session, Scheduler.LATE_WINDOW_MINUTES)
@@ -103,7 +99,7 @@ class DormCheckWorker(
                 if (ok) {
                     prefs.setLastNotified(session, today)
                     mark(prefs, session, "已通知 ${record.scoreText} 分")
-                    // 已经通知成功，今天这份备份任务不用再跑了。
+
                     Scheduler.cancelBackup(
                         applicationContext,
                         session,
@@ -111,7 +107,7 @@ class DormCheckWorker(
                     )
                     Result.success()
                 } else {
-                    // 通知权限/渠道被系统拦截时不能记为“已通知”，否则今天再也不会重试。
+
                     mark(prefs, session, "通知被系统拦截，请检查通知权限")
                     retryOrGiveUp(prefs, session)
                 }
@@ -142,7 +138,6 @@ class DormCheckWorker(
         return Result.retry()
     }
 
-    /** 记录最近一次执行结果，方便在“我的”页面直接看到卡在哪一步。 */
     private fun mark(prefs: Prefs, session: Int, status: String) {
         val label = if (session == 1) "上午" else "下午"
         prefs.lastCheck = "${Fmt.nowHM()} $label：$status"

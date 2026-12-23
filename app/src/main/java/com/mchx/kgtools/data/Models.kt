@@ -3,6 +3,8 @@ package com.mchx.kgtools.data
 import com.google.gson.JsonParser
 import com.google.gson.annotations.SerializedName
 
+/** 查寝数据模型 */
+
 data class ApiResp<T>(
     val code: Int = 0,
     val info: String? = null,
@@ -40,14 +42,6 @@ data class LeaveDetail(
     @SerializedName("f_ClassID") val classId: String = ""
 )
 
-/**
- * 查寝记录原始行。
- *
- * 服务端对未填写备注、未分配楼层等字段会直接返回 `null`，Gson 通过反射赋值时会绕过
- * Kotlin 的空检查，把非空字段写成 null，之后在 `toRecord()` 中传给非空参数就会抛出
- * `Parameter specified as non-null is null: ... DormRecord.<init>, parameter remark`。
- * 因此这里所有字段都声明为可空类型，统一在 `toRecord()` 里做兜底。
- */
 data class DormRow(
     @SerializedName("f_ID") val id: String? = null,
     @SerializedName("f_BID") val buildingId: String? = null,
@@ -72,7 +66,6 @@ data class DormPage(
     val records: Int? = null
 )
 
-/** gettempt 返回的宿舍房间字典，字段可能为 null，因此全部使用可空类型。 */
 data class RoomRow(
     @SerializedName("f_RID") val roomId: String? = null,
     @SerializedName("f_BID") val buildingId: String? = null,
@@ -119,7 +112,7 @@ fun DormRow.toRecord(): DormRecord {
             }
         }
     } catch (_: Exception) {
-        // ignore broken json
+
     }
     return DormRecord(
         id = id.orEmpty(),
@@ -138,7 +131,6 @@ fun DormRow.toRecord(): DormRecord {
     )
 }
 
-/** 学生档案（/edu/zj_studentinfo/zjStudentinfo/{userId}），字段极多，只取需要的。 */
 data class StudentProfile(
     @SerializedName("f_ID") val id: String? = null,
     @SerializedName("f_Name") val name: String? = null,
@@ -151,7 +143,6 @@ data class StudentProfile(
     @SerializedName("f_SexString") val sex: String? = null
 )
 
-/** 宿舍分配（/welcomemanage/zjbeddistribution/getdormitoryinfo/{studentId}）；走读时接口返回 data=null。 */
 data class StudentDorm(
     @SerializedName("f_RID") val roomId: String? = null,
     @SerializedName("f_BID") val buildingId: String? = null,
@@ -162,7 +153,6 @@ data class StudentDorm(
     @SerializedName("f_BedName") val bed: String? = null
 )
 
-/** 班级学生（/welcomemanage/zjstudentinfos/getClassStudentInfoList），寝室字段在该接口里恒为 null。 */
 data class ClassmateRow(
     @SerializedName("f_ID") val id: String? = null,
     @SerializedName("f_Name") val name: String? = null,
@@ -170,7 +160,6 @@ data class ClassmateRow(
     @SerializedName("f_Sex") val sex: String? = null
 )
 
-/** 班级寝室里的一个成员。 */
 data class ClassDormMember(
     val name: String,
     val studentNo: String,
@@ -178,7 +167,6 @@ data class ClassDormMember(
     val leader: Boolean = false
 )
 
-/** 全班某一间寝室在指定日期的查寝情况。 */
 data class ClassRoomScore(
     val roomId: String,
     val buildingName: String,
@@ -192,7 +180,6 @@ data class ClassRoomScore(
     val leaderName: String get() = members.firstOrNull { it.leader }?.name.orEmpty()
     val scoredCount: Int get() = listOfNotNull(morning, afternoon).size
 
-    /** 用于排序：有成绩时取两个时段的平均分，没有成绩返回 null。 */
     val average: Double?
         get() {
             val list = listOfNotNull(morning?.score, afternoon?.score)
@@ -200,7 +187,6 @@ data class ClassRoomScore(
         }
 }
 
-/** 全班寝室分数报告。 */
 data class ClassDormReport(
     val className: String,
     val date: String,
@@ -212,7 +198,6 @@ data class ClassDormReport(
     val scoredRooms: Int get() = rooms.count { it.scoredCount > 0 }
 }
 
-/** 初始化自动识别结果。 */
 data class SetupInfo(
     val profile: StudentProfile? = null,
     val dorm: StudentDorm? = null

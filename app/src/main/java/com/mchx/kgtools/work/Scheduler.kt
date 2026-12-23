@@ -22,6 +22,8 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
+/** 定时任务 */
+
 object Scheduler {
 
     const val ACTION_ALARM = "com.mchx.kgtools.action.DORM_ALARM"
@@ -36,21 +38,15 @@ object Scheduler {
 
     const val TAG_BACKUP = "kg_dorm_backup"
 
-    /** 到点之后仍然允许补发的时间窗口（分钟）。 */
     const val LATE_WINDOW_MINUTES = 360
 
-    /**
-     * 设定时间刚过去这么长时间内，仍然按“今天”触发。
-     * 用户经常把时间设成“一分钟后”来测试，若直接 +1 天就完全测不出来。
-     */
     private const val GRACE_MILLIS = 180_000L
 
-    /** 排期结果：触发时刻 + 是否落在今天。 */
     data class Trigger(val at: Long, val today: Boolean)
 
     fun scheduleAll(context: Context, allowGrace: Boolean = false) {
         val prefs = Prefs(context)
-        // 设置流程里多个字段是 apply 写入，这里统一同步落盘后再读，避免读到旧值。
+
         prefs.flush()
         try {
             schedule(context, prefs.morningHour, prefs.morningMinute, 1, allowGrace)
@@ -80,10 +76,6 @@ object Scheduler {
         }
     }
 
-    /**
-     * App 打开/回到前台时补一次：只要今天某个时段已经过了设定时间、但还没有成功通知，
-     * 就补发一次。上午漏了、下午才打开 App 也能补上。
-     */
     fun catchUp(context: Context) {
         val prefs = Prefs(context)
         if (!prefs.setupDone || prefs.roomId.isBlank()) return
@@ -130,7 +122,7 @@ object Scheduler {
     private fun schedule(context: Context, hour: Int, minute: Int, session: Int, allowGrace: Boolean) {
         val prefs = Prefs(context)
         val manager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
-        // 该时段已关闭：撤掉闹钟，避免到点白跑一次。
+
         if (!prefs.notifyEnabled(session)) {
             if (manager != null) {
                 try {
@@ -151,12 +143,10 @@ object Scheduler {
             )
         }
         prefs.setScheduledAt(session, trigger.at)
-        // WorkManager 备份：闹钟被国产 ROM 拦截/延迟时兜底。
-        // 唯一名带上日期，避免“刚过点重排”把当天还没跑的备份任务 REPLACE 掉。
+
         scheduleBackup(context, session, trigger.at)
     }
 
-    /** 三层兜底：闹钟（最可靠）→ 精确闹钟 → 非精确闹钟。 */
     private fun setAlarm(
         context: Context,
         manager: AlarmManager,
@@ -166,7 +156,7 @@ object Scheduler {
         val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
             manager.canScheduleExactAlarms()
         if (canExact) {
-            // setAlarmClock 是系统优先级最高的闹钟，不受 Doze / 省电策略限制。
+
             try {
                 manager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAt, null), pending)
                 return
@@ -202,7 +192,6 @@ object Scheduler {
         }
     }
 
-    /** 备份任务的唯一名：带日期，避免跨天互相覆盖。 */
     fun backupName(session: Int, triggerAt: Long): String {
         val day = SimpleDateFormat("yyyyMMdd", Locale.CHINA).format(Date(triggerAt))
         return "kg_dorm_backup_${session}_$day"
@@ -237,7 +226,6 @@ object Scheduler {
         )
     }
 
-    /** 当前处于哪个查寝时段：1 上午、2 下午、0 还没到上午时间。 */
     fun currentSession(prefs: Prefs): Int {
         val now = Calendar.getInstance()
         val minutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
@@ -257,7 +245,6 @@ object Scheduler {
         }
     }
 
-    /** 距离该时段设定时间已经过去多久（分钟），跨午夜也成立。 */
     fun minutesSince(prefs: Prefs, session: Int): Int {
         val now = Calendar.getInstance()
         val minutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
@@ -265,14 +252,12 @@ object Scheduler {
         return ((minutes - start) % 1440 + 1440) % 1440
     }
 
-    /** 是否仍在允许补发的窗口内。 */
     fun withinWindow(prefs: Prefs, session: Int, windowMinutes: Int): Boolean =
         minutesSince(prefs, session) <= windowMinutes
 
     fun nextTriggerOf(prefs: Prefs, session: Int): Trigger =
         nextTrigger(prefs.notifyHour(session), prefs.notifyMinute(session), false)
 
-    /** 今天这个时段的设定时刻（不管有没有过），用来定位当天的备份任务。 */
     fun todayTriggerAt(prefs: Prefs, session: Int): Long {
         val cal = Calendar.getInstance()
         cal.set(Calendar.HOUR_OF_DAY, prefs.notifyHour(session))
@@ -282,7 +267,6 @@ object Scheduler {
         return cal.timeInMillis
     }
 
-    /** 给界面用：“今天 18:00” / “明天 10:10”。 */
     fun nextTriggerText(prefs: Prefs, session: Int): String {
         val trigger = nextTriggerOf(prefs, session)
         val hm = SimpleDateFormat("HH:mm", Locale.CHINA).format(Date(trigger.at))
@@ -300,8 +284,7 @@ object Scheduler {
         val nowMs = now.timeInMillis
         val targetMs = target.timeInMillis
         if (targetMs > nowMs) return Trigger(targetMs, true)
-        // 用户刚把时间改成“一分钟后/刚刚”这种很近的值 → 5 秒后立刻触发一次，而不是推到明天。
-        // 只在“保存时间”时允许，避免闹钟响完后重排又立刻触发造成死循环。
+
         if (allowGrace && nowMs - targetMs <= GRACE_MILLIS) {
             return Trigger(nowMs + 5_000L, true)
         }

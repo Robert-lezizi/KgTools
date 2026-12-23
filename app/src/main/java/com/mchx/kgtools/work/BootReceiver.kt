@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import com.mchx.kgtools.data.Prefs
 
+/** 开机恢复 */
+
 class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -20,7 +22,7 @@ class BootReceiver : BroadcastReceiver() {
         Notifier.ensureChannels(context)
         Scheduler.scheduleAll(context)
         Scheduler.ensurePeriodic(context)
-        // 开机/更新/改时间时如果已经错过今天的通知时间，顺手补发一次。
+
         Scheduler.catchUp(context)
     }
 }

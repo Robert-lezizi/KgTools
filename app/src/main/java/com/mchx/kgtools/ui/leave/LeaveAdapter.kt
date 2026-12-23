@@ -12,6 +12,8 @@ import com.mchx.kgtools.data.LeaveDetail
 import com.mchx.kgtools.databinding.ItemLeaveBinding
 import com.mchx.kgtools.util.Fmt
 
+/** 请假记录 */
+
 class LeaveAdapter : RecyclerView.Adapter<LeaveAdapter.Holder>() {
 
     private val items = ArrayList<LeaveDetail>()

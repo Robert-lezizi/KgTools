@@ -26,6 +26,8 @@ import com.mchx.kgtools.ui.profile.ProfileFragment
 import com.mchx.kgtools.work.Scheduler
 import kotlinx.coroutines.launch
 
+/** 主界面 */
+
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
@@ -71,12 +73,6 @@ class MainActivity : AppCompatActivity() {
         checkUpdateSilently()
     }
 
-    /**
-     * 静默检查更新：24 小时内最多一次，失败一律不打扰用户。
-     *
-     * 只有「确实有新版本」并且「用户没对这个版本点过以后再说」时才弹提示，
-     * 提示里点「去下载」会用系统浏览器打开 GitHub Release 页面。
-     */
     private fun checkUpdateSilently() {
         if (!prefs.shouldCheckUpdate()) return
         if (!UpdateChecker.isConfigured()) return
@@ -94,8 +90,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // 从系统设置页返回后重新调度：精确闹钟刚被允许时可以立刻升级为精确闹钟；
-        // 同时补发今天已经到点但还没成功的查寝通知。
+
         Scheduler.scheduleAll(this)
         Scheduler.ensurePeriodic(this)
         Scheduler.catchUp(this)
@@ -149,7 +144,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Android 12+ 没有精确闹钟权限时，只靠不精确闹钟在国产 ROM 上很容易不响，主动引导一次。 */
     private fun promptExactAlarmIfNeeded() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         val manager = getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return

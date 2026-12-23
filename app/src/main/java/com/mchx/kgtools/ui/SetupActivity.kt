@@ -20,16 +20,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * 初始化页（v1.1.0 重构）。
- *
- * 原来需要用户从「全校班级列表 + 全校楼栋 + 全校房间」里手选，容易选错，而且班级列表
- * 依赖当天请假数据、房间列表依赖当天查寝记录，数据没生成时根本选不了。
- * 现在改为登录后直接按学号自动识别：
- *  - 班级：`zjStudentinfo/{f_UserId}` 的 f_ClassID / f_ClassName
- *  - 寝室：`zjbeddistribution/getdormitoryinfo/{f_UserId}` 的 f_RID / 楼 / 层 / 房 / 床
- * 识别不到（走读或接口异常）时，再展开原来的手动选择作为兜底。
- */
+/** 初始化 */
+
 class SetupActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySetupBinding
@@ -67,8 +59,6 @@ class SetupActivity : AppCompatActivity() {
         load()
     }
 
-    // ------------------------------------------------------------------ 自动识别
-
     private fun load() {
         showLoading()
         lifecycleScope.launch {
@@ -77,7 +67,7 @@ class SetupActivity : AppCompatActivity() {
                 info = result
                 bindInfo(result)
                 showContent()
-                // 没识别到寝室时直接把手动选择展开，省得用户再点一次。
+
                 if (!result.dormReady) expandManual()
             } catch (e: Exception) {
                 showError(e.message ?: getString(R.string.common_network_error))
@@ -117,8 +107,6 @@ class SetupActivity : AppCompatActivity() {
             binding.tvDayHint.visibility = View.VISIBLE
         }
     }
-
-    // ------------------------------------------------------------------ 手动兜底
 
     private fun toggleManual() {
         if (binding.layoutManual.visibility == View.VISIBLE) {
@@ -217,8 +205,6 @@ class SetupActivity : AppCompatActivity() {
         binding.tvSetupError.visibility = View.VISIBLE
     }
 
-    // ------------------------------------------------------------------ 确认
-
     private fun confirm() {
         binding.tvSetupError.visibility = View.GONE
         val current = info
@@ -227,25 +213,26 @@ class SetupActivity : AppCompatActivity() {
         val manualBuilding = selectedBuilding
         val manualRoom = selectedRoom
 
-        if (manualClass != null && manualBuilding != null && manualRoom != null) {
+        if (manualClass != null) {
             prefs.classId = manualClass.classId
             prefs.className = manualClass.className
+        }
+        if (manualBuilding != null) {
             prefs.buildingName = manualBuilding.name
+        }
+        if (manualRoom != null) {
             prefs.roomId = manualRoom.roomId
             prefs.roomName = manualRoom.roomName
             prefs.floor = manualRoom.floor
-        } else {
-            if (prefs.classId.isBlank()) {
-                toastManualError(getString(R.string.setup_error_no_class))
-                return
-            }
-            if (prefs.roomId.isBlank() && current?.dorm != null) {
-                // 有宿舍分配记录但没识别到房间（极少见），要求手动选。
-                toastManualError(getString(R.string.setup_error_no_dorm))
-                expandManual()
-                return
-            }
-            // roomId 为空且 dorm == null：走读，允许直接完成。
+        }
+        if (prefs.classId.isBlank()) {
+            toastManualError(getString(R.string.setup_error_no_class))
+            return
+        }
+        if (prefs.roomId.isBlank() && current?.dorm != null) {
+            toastManualError(getString(R.string.setup_error_no_dorm))
+            expandManual()
+            return
         }
 
         prefs.setupDone = true
@@ -262,8 +249,6 @@ class SetupActivity : AppCompatActivity() {
             finish()
         }
     }
-
-    // ------------------------------------------------------------------ 视图状态
 
     private fun showLoading() {
         binding.layoutLoading.visibility = View.VISIBLE

@@ -25,13 +25,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
 
-/**
- * 全班寝室分数（v1.1.0 新增）。
- *
- * 数据链路与 Python 版 `get_class_dorm_report` 一致：
- * 班级学生名单 -> 逐个查宿舍分配 -> 按 f_RID 去重成寝室 -> 每个寝室查当天查寝成绩。
- * 63 人串行要二十多秒，Repository 里用线程池并发并缓存 10 分钟。
- */
+/** 全班寝室分数 */
+
 class ClassFragment : Fragment() {
 
     private var _binding: FragmentClassBinding? = null
@@ -40,7 +35,6 @@ class ClassFragment : Fragment() {
     private lateinit var prefs: Prefs
     private lateinit var repository: Repository
 
-    private val calendar: Calendar = Calendar.getInstance()
     private var loading = false
     private var loaded = false
 
@@ -60,26 +54,9 @@ class ClassFragment : Fragment() {
 
         binding.swipeRefresh.setColorSchemeResources(R.color.primary)
         binding.swipeRefresh.setOnRefreshListener { load(force = true) }
-        binding.btnPrevDay.setOnClickListener { shiftDay(-1) }
-        binding.btnNextDay.setOnClickListener { shiftDay(1) }
+        binding.tvDate.text = Fmt.label(Calendar.getInstance())
 
-        updateDateLabel()
         load(force = false)
-    }
-
-    private fun shiftDay(delta: Int) {
-        val next = (calendar.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, delta) }
-        if (next.after(Calendar.getInstance())) return
-        calendar.timeInMillis = next.timeInMillis
-        updateDateLabel()
-        load(force = false)
-    }
-
-    private fun updateDateLabel() {
-        binding.tvDate.text = Fmt.label(calendar)
-        val isToday = Fmt.date(calendar) == Fmt.today()
-        binding.btnNextDay.alpha = if (isToday) 0.35f else 1f
-        binding.btnNextDay.isEnabled = !isToday
     }
 
     private fun load(force: Boolean) {
@@ -91,7 +68,7 @@ class ClassFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val report = withContext(Dispatchers.IO) {
-                    repository.classDormReport(Fmt.date(calendar), force)
+                    repository.classDormReport(Fmt.today(), force)
                 }
                 render(report)
                 loaded = true
@@ -113,8 +90,6 @@ class ClassFragment : Fragment() {
             it.tvError.visibility = View.VISIBLE
         }
     }
-
-    // ------------------------------------------------------------------ 渲染
 
     private fun render(report: ClassDormReport) {
         if (_binding == null) return
@@ -183,7 +158,6 @@ class ClassFragment : Fragment() {
 
         item.tvMembers.text = getString(R.string.class_members_fmt, memberText(room.members))
 
-        // 点一下展开全部成员。
         item.root.setOnClickListener {
             item.tvMembers.maxLines =
                 if (item.tvMembers.maxLines == 1) Int.MAX_VALUE else 1
@@ -220,13 +194,10 @@ class ClassFragment : Fragment() {
         group.addView(chip)
     }
 
-    private fun scoreColor(score: Double): Int {
-        val colorRes = when {
-            score >= 18.0 -> R.color.success
-            score >= 15.0 -> R.color.warning
-            else -> R.color.danger
-        }
-        return colorRes
+    private fun scoreColor(score: Double): Int = when {
+        score >= 18.0 -> R.color.success
+        score >= 15.0 -> R.color.warning
+        else -> R.color.danger
     }
 
     override fun onDestroyView() {

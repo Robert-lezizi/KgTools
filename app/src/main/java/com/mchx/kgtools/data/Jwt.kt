@@ -3,6 +3,8 @@ package com.mchx.kgtools.data
 import android.util.Base64
 import com.google.gson.JsonParser
 
+/** JWT 解析 */
+
 object Jwt {
     fun exp(token: String): Long {
         return try {

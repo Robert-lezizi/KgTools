@@ -26,10 +26,15 @@ import com.mchx.kgtools.databinding.FragmentProfileBinding
 import com.mchx.kgtools.ui.AboutActivity
 import com.mchx.kgtools.ui.LoginActivity
 import com.mchx.kgtools.ui.SetupActivity
+import com.mchx.kgtools.ui.school.CalendarActivity
+import com.mchx.kgtools.ui.school.ContactsActivity
+import com.mchx.kgtools.ui.school.ScheduleActivity
 import com.mchx.kgtools.util.KeepAlive
 import com.mchx.kgtools.work.Notifier
 import com.mchx.kgtools.work.Scheduler
 import java.util.Locale
+
+/** 我的 */
 
 class ProfileFragment : Fragment() {
 
@@ -83,6 +88,15 @@ class ProfileFragment : Fragment() {
                     .putExtra(SetupActivity.EXTRA_FROM_PROFILE, true)
             )
         }
+        binding.rowSchedule.setOnClickListener {
+            startActivity(Intent(requireContext(), ScheduleActivity::class.java))
+        }
+        binding.rowCalendar.setOnClickListener {
+            startActivity(Intent(requireContext(), CalendarActivity::class.java))
+        }
+        binding.rowContacts.setOnClickListener {
+            startActivity(Intent(requireContext(), ContactsActivity::class.java))
+        }
         binding.rowAbout.setOnClickListener {
             startActivity(Intent(requireContext(), AboutActivity::class.java))
         }
@@ -119,8 +133,6 @@ class ProfileFragment : Fragment() {
         }
     }
 
-    // ---------------------------------------------------------------- 通知开关
-
     private fun bindNotifySwitches() {
         binding.switchMorning.setOnCheckedChangeListener(null)
         binding.switchAfternoon.setOnCheckedChangeListener(null)
@@ -146,7 +158,6 @@ class ProfileFragment : Fragment() {
         refreshStatus()
     }
 
-    /** 某个时段关闭时，把对应的时间行置灰且不可点击。 */
     private fun applyTimeRowState() {
         applyTimeRow(binding.rowMorningTime, prefs.notifyMorning)
         applyTimeRow(binding.rowAfternoonTime, prefs.notifyAfternoon)
@@ -156,8 +167,6 @@ class ProfileFragment : Fragment() {
         row.isEnabled = enabled
         row.alpha = if (enabled) 1f else 0.4f
     }
-
-    // ---------------------------------------------------------------- 状态刷新
 
     private fun refreshStatus() {
         val context = requireContext()
@@ -223,8 +232,6 @@ class ProfileFragment : Fragment() {
         )
     }
 
-    // ---------------------------------------------------------------- 权限与系统设置
-
     private fun onPermissionClicked() {
         val context = requireContext()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -281,8 +288,6 @@ class ProfileFragment : Fragment() {
         }
     }
 
-    // ---------------------------------------------------------------- 时间滚轮
-
     private fun showTimePicker(session: Int) {
         val context = requireContext()
         val view = layoutInflater.inflate(R.layout.dialog_time_picker, null)
@@ -310,14 +315,13 @@ class ProfileFragment : Fragment() {
         }
         renderPeriod()
 
-        // 小时轮盘是 1~12 循环：从 12 滚到 1 或从 1 滚回 12 时，自动切换上午/下午。
         npHour.setOnValueChangedListener { _, oldValue, newValue ->
             if ((oldValue == 12 && newValue == 1) || (oldValue == 1 && newValue == 12)) {
                 amPm = 1 - amPm
                 renderPeriod()
             }
         }
-        // 也可以直接点「上午 / 下午」手动切换。
+
         tvPeriod.setOnClickListener {
             amPm = 1 - amPm
             renderPeriod()
@@ -333,7 +337,7 @@ class ProfileFragment : Fragment() {
             .setNegativeButton(R.string.common_cancel, null)
             .setPositiveButton(R.string.common_confirm) { _, _ ->
                 prefs.setNotifyTime(session, toHour24(amPm, npHour.value), npMinute.value)
-                // 允许“刚刚/一分钟内”的时间立即触发一次，方便自测。
+
                 Scheduler.scheduleAll(context, allowGrace = true)
                 if (_binding != null) {
                     applyTimeRowState()
@@ -344,7 +348,6 @@ class ProfileFragment : Fragment() {
             .show()
     }
 
-    /** 单个时段的「下次自动获取」描述。 */
     private fun nextTriggerItem(session: Int): String {
         val label = getString(if (session == 1) R.string.me_time_am else R.string.me_time_pm)
         val value = if (prefs.notifyEnabled(session)) {
@@ -355,21 +358,17 @@ class ProfileFragment : Fragment() {
         return getString(R.string.me_next_trigger_item, label, value)
     }
 
-    /** 24 小时制 -> 12 小时制（0 点显示为 12）。 */
     private fun toHour12(hour24: Int): Int = when {
         hour24 == 0 -> 12
         hour24 <= 12 -> hour24
         else -> hour24 - 12
     }
 
-    /** 12 小时制 + 上午/下午 -> 24 小时制。 */
     private fun toHour24(amPm: Int, hour12: Int): Int = if (amPm == 0) {
         if (hour12 == 12) 0 else hour12
     } else {
         if (hour12 == 12) 12 else hour12 + 12
     }
-
-    // ---------------------------------------------------------------- 保活
 
     private fun openBackgroundRun() {
         val context = requireContext()
@@ -411,8 +410,6 @@ class ProfileFragment : Fragment() {
             }
             .show()
     }
-
-    // ---------------------------------------------------------------- 退出登录
 
     private fun confirmLogout() {
         AlertDialog.Builder(requireContext())

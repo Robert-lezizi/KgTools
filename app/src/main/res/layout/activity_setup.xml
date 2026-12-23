@@ -35,7 +35,6 @@
                 android:paddingEnd="20dp"
                 android:paddingBottom="28dp">
 
-                <!-- 自动识别结果 -->
                 <com.google.android.material.card.MaterialCardView
                     style="@style/Widget.Kg.Card"
                     android:layout_width="match_parent"
@@ -203,7 +202,6 @@
                     android:textColor="@color/primary"
                     android:textSize="13sp" />
 
-                <!-- 手动兜底：自动识别不到寝室时使用 -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/layoutManual"
                     style="@style/Widget.Kg.Card"

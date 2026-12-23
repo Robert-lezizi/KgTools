@@ -15,6 +15,8 @@ import java.lang.reflect.Type
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
+/** 校园接口 */
+
 object KgApi {
 
     const val BASE = "https://mobileapi.csbes.com"
@@ -90,7 +92,6 @@ object KgApi {
         return gson.fromJson(data, DormPage::class.java) ?: DormPage()
     }
 
-    /** 全校宿舍房间字典（含暂无查寝记录的房间）。 */
     fun dormRooms(token: String): List<RoomRow> {
         val body = get(
             "/welcomemanage/zjroutinecheck/zjRoutineCheck/gettempt",
@@ -100,20 +101,17 @@ object KgApi {
         return extractList(body, object : TypeToken<List<RoomRow>>() {}.type)
     }
 
-    /** 学生档案：班级、专业、班主任、学号等，用于自动完成初始化。 */
     fun studentProfile(token: String, userId: String): StudentProfile {
         val body = get("/edu/zj_studentinfo/zjStudentinfo/$userId", emptyMap(), token)
         return extract(body, StudentProfile::class.java)
     }
 
-    /** 宿舍分配；走读学生接口返回 data=null，这里返回 null 而不是报错。 */
     fun studentDorm(token: String, studentId: String): StudentDorm? {
         val body = get("/welcomemanage/zjbeddistribution/getdormitoryinfo/$studentId", emptyMap(), token)
         val data = dataElement(body) ?: return null
         return gson.fromJson(data, StudentDorm::class.java)
     }
 
-    /** 班级学生名单（寝室字段恒为 null，寝室要逐个查 studentDorm）。 */
     fun classStudents(token: String, classId: String): List<ClassmateRow> {
         val body = get(
             "/welcomemanage/zjstudentinfos/getClassStudentInfoList",
@@ -121,6 +119,58 @@ object KgApi {
             token
         )
         return extractList(body, object : TypeToken<List<ClassmateRow>>() {}.type)
+    }
+
+    fun terms(token: String): List<TermRow> {
+        val body = get("/data_JW/dbsource/xq/list", emptyMap(), token)
+        return extractList(body, object : TypeToken<List<TermRow>>() {}.type)
+    }
+
+    fun schoolTimeTable(token: String, termId: String, year: String): List<CalendarRow> {
+        val payload = JsonObject().apply {
+            addProperty("F_Term", termId)
+            addProperty("F_Year", year)
+        }
+        val body = postAuth("/edu/zj_schoolcalendar/getSchooltimeTable", payload.toString(), token)
+        return extractList(body, object : TypeToken<List<CalendarRow>>() {}.type)
+    }
+
+    fun paikeByClass(
+        token: String,
+        classId: String,
+        termId: String,
+        weekday: Int,
+        schoolWeek: String
+    ): List<PaikeRow> {
+        val payload = JsonObject().apply {
+            addProperty("F_ClassId", classId)
+            addProperty("F_Term", termId)
+            addProperty("F_WeekNum", weekday)
+            addProperty("F_SchoolWeek", schoolWeek)
+        }
+        val body = postAuth("/edu/zj_paike_schedual_cache/getPaikeByClass", payload.toString(), token)
+        return extractList(body, object : TypeToken<List<PaikeRow>>() {}.type)
+    }
+
+    fun phoneBook(token: String, keyword: String): List<TeacherGroupRow> {
+        val payload = JsonObject().apply { addProperty("name", keyword) }
+        val body = postAuth("/edu/teaching/getPhoneBook", payload.toString(), token)
+        return extractList(body, object : TypeToken<List<TeacherGroupRow>>() {}.type)
+    }
+
+    fun searchStudents(token: String, keyword: String): List<TxlStudentRow> {
+        val payload = JsonObject().apply { addProperty("f_Name", keyword) }
+        val body = postAuth("/edu/zj_studentinfo/getListTxl", payload.toString(), token)
+        return extractList(body, object : TypeToken<List<TxlStudentRow>>() {}.type)
+    }
+
+    private fun postAuth(path: String, json: String, token: String): String {
+        val request = Request.Builder()
+            .url(BASE + path)
+            .header("token", token)
+            .post(json.toRequestBody(JSON))
+            .build()
+        return execute(request)
     }
 
     private fun get(path: String, params: Map<String, String>, token: String): String {

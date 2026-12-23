@@ -13,13 +13,13 @@ import com.mchx.kgtools.data.UpdateChecker
 import com.mchx.kgtools.databinding.ActivityAboutBinding
 import kotlinx.coroutines.launch
 
-/** 关于页：版本号、作者、作者主页与手动检查更新。 */
+/** 关于 */
+
 class AboutActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityAboutBinding
     private lateinit var prefs: Prefs
 
-    /** 防止连点重复发起请求。 */
     private var checking = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,10 +50,6 @@ class AboutActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * 手动检查更新：不受 24 小时节流限制，每次都真的去请求一次，
-     * 并把结果直接显示在右侧，让用户知道「到底查没查」。
-     */
     private fun checkUpdate() {
         if (checking) return
         checking = true

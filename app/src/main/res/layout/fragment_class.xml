@@ -57,16 +57,6 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <ImageButton
-                    android:id="@+id/btnPrevDay"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:background="@drawable/bg_pill_soft"
-                    android:contentDescription="前一天"
-                    android:padding="7dp"
-                    android:src="@drawable/ic_chevron_left"
-                    app:tint="@color/text_secondary" />
-
                 <TextView
                     android:id="@+id/tvDate"
                     android:layout_width="0dp"
@@ -76,16 +66,6 @@
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
-
-                <ImageButton
-                    android:id="@+id/btnNextDay"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:background="@drawable/bg_pill_soft"
-                    android:contentDescription="后一天"
-                    android:padding="7dp"
-                    android:src="@drawable/ic_chevron_right"
-                    app:tint="@color/text_secondary" />
             </LinearLayout>
 
 

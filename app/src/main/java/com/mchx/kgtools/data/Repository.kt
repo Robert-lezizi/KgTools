@@ -6,6 +6,8 @@ import java.util.concurrent.Callable
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 
+/** 查寝与请假数据 */
+
 class Repository(context: Context) {
 
     private val prefs = Prefs(context)
@@ -22,15 +24,6 @@ class Repository(context: Context) {
 
     fun login(account: String, password: String): LoginData = KgApi.login(account, password)
 
-    // ------------------------------------------------------------------ 初始化自动识别
-
-    /**
-     * 用账号档案自动识别班级与寝室，替代原来「从全校班级 / 楼栋 / 房间列表里手选」。
-     *
-     * 数据来源与 Python 版一致：
-     *  - 班级：`/edu/zj_studentinfo/zjStudentinfo/{f_UserId}` 的 f_ClassID / f_ClassName
-     *  - 寝室：`/welcomemanage/zjbeddistribution/getdormitoryinfo/{f_UserId}` 的 f_RID / f_BuildingName / f_Floor / f_RoomName / f_BedName
-     */
     fun autoDetect(): SetupInfo = withAuth { token ->
         val userId = prefs.userId.ifBlank {
             throw KgApi.ApiException(401, "登录信息不完整，请重新登录", true)
@@ -50,15 +43,6 @@ class Repository(context: Context) {
         SetupInfo(profile, dorm)
     }
 
-    // ------------------------------------------------------------------ 全班寝室分数
-
-    /**
-     * 全班寝室分数报告。
-     *
-     * 班级学生名单接口里的寝室字段恒为 null，因此需要逐个学生查宿舍分配
-     * （与 Python 脚本 `get_class_dorm_report` 的做法一致），再用 f_RID 去查寝成绩。
-     * 63 人串行大约要 20 秒，这里用固定线程池并发，并做 10 分钟内存缓存。
-     */
     fun classDormReport(date: String = Fmt.today(), force: Boolean = false): ClassDormReport {
         val key = date + "|" + prefs.classId
         if (!force) {
@@ -72,17 +56,25 @@ class Repository(context: Context) {
     }
 
     private fun buildClassDormReport(token: String, date: String): ClassDormReport {
-        val classId = prefs.classId.ifBlank {
-            KgApi.studentProfile(token, prefs.userId).classId.orEmpty()
+        var classId = prefs.classId
+        var className = prefs.className
+        if (classId.isBlank() || className.isBlank()) {
+            val uid = prefs.userId
+            if (uid.isNotBlank()) {
+                val profile = KgApi.studentProfile(token, uid)
+                if (classId.isBlank()) {
+                    classId = profile.classId.orEmpty()
+                    if (classId.isNotBlank()) prefs.classId = classId
+                }
+                if (className.isBlank()) {
+                    className = profile.className.orEmpty()
+                    if (className.isNotBlank()) prefs.className = className
+                }
+            }
         }
         if (classId.isBlank()) throw KgApi.ApiException(-1, "没有获取到班级信息，请重新初始化")
-
-        val className = prefs.className.ifBlank {
-            KgApi.studentProfile(token, prefs.userId).className.orEmpty()
-        }
         val classmates = KgApi.classStudents(token, classId)
 
-        // 逐个学生查宿舍分配；走读返回 null。
         val dormByStudent = parallel(classmates.map { it.id.orEmpty() }.filter { it.isNotBlank() }) { studentId ->
             studentId to KgApi.studentDorm(token, studentId)
         }.toMap()
@@ -109,7 +101,6 @@ class Repository(context: Context) {
             roomMembers[roomId]?.add(ClassDormMember(name, no, dorm.bed.orEmpty()))
         }
 
-        // 并发查每个寝室的查寝成绩。
         val records = parallel(roomOrder) { roomId ->
             roomId to roomScores(token, roomId, date)
         }.toMap()
@@ -143,7 +134,6 @@ class Repository(context: Context) {
         )
     }
 
-    /** 取某个寝室在指定日期的上午 / 下午成绩（取最近的一条）。 */
     private fun roomScores(token: String, roomId: String, date: String): Pair<DormRecord?, DormRecord?> {
         val rows = try {
             KgApi.dormPage(token, roomId, 1, 20).rows.orEmpty().map { it.toRecord() }
@@ -154,7 +144,6 @@ class Repository(context: Context) {
         return today.firstOrNull { it.session == 1 } to today.firstOrNull { it.session == 2 }
     }
 
-    /** 固定线程池并发执行；鉴权失效向上抛（交给 withAuth 重登），其它单项失败返回 null。 */
     private fun <T, R> parallel(items: List<T>, workers: Int = 8, block: (T) -> R?): List<R> {
         if (items.isEmpty()) return emptyList()
         val pool = Executors.newFixedThreadPool(minOf(workers, items.size))
@@ -185,8 +174,6 @@ class Repository(context: Context) {
             pool.shutdown()
         }
     }
-
-    // ------------------------------------------------------------------ 旧版手动初始化
 
     fun classes(date: String = Fmt.today()): List<ClassItem> = withAuth { token ->
         KgApi.classList(token, "", date)
@@ -291,10 +278,8 @@ class Repository(context: Context) {
     companion object {
         private const val CACHE_TTL = 10 * 60 * 1000L
 
-        /** date|classId -> (时间戳, 报告) */
         private val cache = HashMap<String, Pair<Long, ClassDormReport>>()
 
-        /** 学校固定宿舍楼 ID，用于当天尚无查寝记录时也能完成初始化选择。 */
         private val FALLBACK_BUILDINGS = mapOf(
             "c3b8572a-965f-426e-92ff-7263b8db3698" to "汇智楼",
             "09b0aa57-71b7-41a9-815f-d93d7cba20b7" to "知礼楼",

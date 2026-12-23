@@ -122,7 +122,6 @@
     <string name="work_running_title">正在获取查寝结果</string>
     <string name="work_running_text">稍后会在通知栏显示本次分数</string>
 
-    <!-- v1.1.0 初始化自动识别 -->
     <string name="setup_label_class">班级</string>
     <string name="setup_label_major">专业</string>
     <string name="setup_label_teacher">班主任</string>
@@ -138,7 +137,6 @@
     <string name="setup_error_no_class">没有识别到班级，请手动选择</string>
     <string name="setup_error_no_dorm">没有识别到寝室，请手动选择，或确认自己是走读</string>
 
-    <!-- v1.1.0 全班寝室分数 -->
     <string name="tab_class">班级</string>
     <string name="class_meta_fmt">住宿 %1$d 人 · 走读 %2$d 人 · 寝室 %3$d 间</string>
     <string name="class_morning">上午</string>
@@ -156,7 +154,6 @@
     <string name="class_no_deduction">无扣分</string>
     <string name="class_deduction_fmt">%1$s -%2$s</string>
 
-    <!-- v1.1.1 更新检测 -->
     <string name="about_check_update">检查更新</string>
     <string name="about_check_update_idle">点此检查</string>
     <string name="update_checking">检查中…</string>
@@ -171,4 +168,62 @@
     <string name="update_go">去下载</string>
     <string name="update_later">以后再说</string>
     <string name="update_no_browser">未找到可用的浏览器</string>
+    <string name="me_service">校园服务</string>
+    <string name="me_schedule">课程表</string>
+    <string name="me_calendar">校历</string>
+    <string name="me_contacts">通讯录</string>
+
+    <string name="schedule_title">课程表</string>
+    <string name="schedule_date_fmt">%1$s %2$s</string>
+    <string name="schedule_prev_day">前一天</string>
+    <string name="schedule_next_day">后一天</string>
+    <string name="schedule_meta_fmt">%1$s · 第 %2$d 周</string>
+    <string name="schedule_term_range">%1$s ~ %2$s</string>
+    <string name="schedule_source_class">数据来源：本班排课</string>
+    <string name="schedule_empty">今天没有课</string>
+    <string name="schedule_empty_hint">排课数据只覆盖部分班级。如果教务系统里能看到今天的课而这里为空，说明你班暂未纳入排课缓存。</string>
+    <string name="schedule_weekend">周末没有课，好好休息</string>
+    <string name="schedule_before_fmt">距离新学期开学还有 %1$d 天</string>
+    <string name="schedule_between_fmt">现在是假期，%1$s 将在 %2$d 天后开学</string>
+    <string name="schedule_after_fmt">%1$s 已经结束 %2$d 天</string>
+    <string name="schedule_no_calendar">这个学期的校历还没开放，暂时算不出教学周</string>
+    <string name="schedule_no_class">还没有班级信息，请到「我的」重新初始化</string>
+    <string name="schedule_no_term">没有查到学期信息</string>
+    <string name="schedule_no_teacher">教师待定</string>
+    <string name="course_name_fmt">课程：%1$s</string>
+    <string name="course_teacher_fmt">老师：%1$s</string>
+    <string name="course_section_fmt">节次：%1$s</string>
+    <string name="course_section_fallback">第%1$s节</string>
+
+    <string name="calendar_title">校历</string>
+    <string name="calendar_switch_term">切换学期</string>
+    <string name="calendar_term_range">学期 %1$s ~ %2$s</string>
+    <string name="calendar_week_fmt">第 %1$d 周 / 共 %2$d 周</string>
+    <string name="calendar_week_range">本周 %1$s ~ %2$s</string>
+    <string name="calendar_week_none">共 %1$d 周（今天不在这个学期内）</string>
+    <string name="calendar_countdown_end">距离本学期结束还有 %1$d 天</string>
+    <string name="calendar_next_term">下学期 %1$s 开学，还有 %2$d 天</string>
+    <string name="calendar_not_started">学期还没开始</string>
+    <string name="calendar_countdown_start">距离学期开始还有 %1$d 天</string>
+    <string name="calendar_holiday">假期中</string>
+    <string name="calendar_countdown_between">%1$s 已于 %2$s 结束，距下学期开学 %3$d 天</string>
+    <string name="calendar_finished">学期已结束</string>
+    <string name="calendar_countdown_after">学期已结束 %1$d 天</string>
+    <string name="calendar_empty">这个学期的校历还没有数据</string>
+    <string name="calendar_before_hint">校历网格要等学期开始后才有</string>
+    <string name="calendar_between_hint">假期里没有周历，开学后会显示</string>
+    <string name="calendar_after_hint">学期已结束，可以切换学期查看历史校历</string>
+
+    <string name="contacts_title">通讯录</string>
+    <string name="contacts_search_hint">搜索老师或同学</string>
+    <string name="contacts_teacher_total">共 %1$d 位老师</string>
+    <string name="contacts_empty">没有取到通讯录数据</string>
+    <string name="contacts_searching">搜索中…</string>
+    <string name="contacts_students">学生</string>
+    <string name="contacts_no_result">没有找到「%1$s」</string>
+    <string name="contacts_result_count">找到 %1$d 条</string>
+    <string name="contacts_no_phone">这个联系人没有留电话</string>
+    <string name="contacts_no_phone_short">暂无号码</string>
+    <string name="contacts_copied">已复制 %1$s</string>
+    <string name="contacts_people">%1$d 人</string>
 </resources>

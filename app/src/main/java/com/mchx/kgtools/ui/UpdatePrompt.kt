@@ -7,15 +7,10 @@ import com.mchx.kgtools.BuildConfig
 import com.mchx.kgtools.R
 import com.mchx.kgtools.data.UpdateChecker
 
-/**
- * 发现新版本时的提示框。
- *
- * 只负责「告知 + 跳浏览器」，APK 下载和安装都由用户在 GitHub Release 页面自己完成，
- * 应用内不做下载，避免额外的存储权限和「安装未知来源应用」权限。
- */
+/** 更新提示 */
+
 object UpdatePrompt {
 
-    /** Release 说明太长时截断，避免对话框被撑爆。 */
     private const val NOTES_LIMIT = 600
 
     fun show(context: Context, info: UpdateChecker.UpdateInfo, onSkip: (() -> Unit)? = null) {

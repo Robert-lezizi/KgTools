@@ -8,17 +8,8 @@ import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import com.google.gson.stream.JsonWriter
 
-/**
- * 让 Gson 在遇到 JSON 显式 `null` 时返回类型默认值，而不是把 null 写进 Kotlin 的非空字段。
- *
- * 服务端（learun 框架）经常把「备注」「楼层」等未填写字段序列化成 `null`。Gson 通过反射
- * 直接给字段赋值，绕过了 Kotlin 的空检查，于是字段变成 null，后续再作为非空参数传递时
- * 就会抛出 `Parameter specified as non-null is null`。这里统一在反序列化层兜底：
- *
- * - String → ""
- * - Int / Long / Double / Float / Boolean → 0 / 0L / 0.0 / 0f / false
- * - List → 空列表，Map → 空 Map
- */
+/** 空值兜底 */
+
 class NullSafeTypeAdapterFactory : TypeAdapterFactory {
 
     override fun <T> create(gson: Gson, type: TypeToken<T>): TypeAdapter<T>? {

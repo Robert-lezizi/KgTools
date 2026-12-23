@@ -17,11 +17,13 @@ import com.mchx.kgtools.data.Prefs
 import com.mchx.kgtools.ui.MainActivity
 import com.mchx.kgtools.util.Fmt
 
+/** 通知 */
+
 object Notifier {
 
     const val CHANNEL_DORM = "kg_dorm_result"
     const val CHANNEL_ALERT = "kg_alert"
-    /** 加急任务运行时的前台服务通知渠道（低优先级，不打扰）。 */
+
     const val CHANNEL_WORK = "kg_dorm_worker"
 
     private const val ID_MORNING = 2101
@@ -75,12 +77,6 @@ object Notifier {
         return NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
 
-    /**
-     * 查寝通知是否真的能显示。
-     *
-     * 只判断 areNotificationsEnabled() 不够：用户单独把“查寝结果”渠道关掉时，
-     * 系统仍然认为通知是开启的，notify() 也不报错，但通知会被静默丢弃。
-     */
     fun canNotifyDorm(context: Context): Boolean {
         if (!canNotify(context)) return false
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true
@@ -135,7 +131,7 @@ object Notifier {
         return try {
             val notification = builder.build()
             NotificationManagerCompat.from(context).notify(id, notification)
-            // 系统可能静默丢弃（渠道被关/免打扰），用 activeNotifications 复核一次。
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 val manager = context.getSystemService(NotificationManager::class.java)
                 manager?.activeNotifications?.any { it.id == id } ?: true
@@ -167,7 +163,7 @@ object Notifier {
         try {
             NotificationManagerCompat.from(context).notify(ID_AUTH, builder.build())
         } catch (_: Throwable) {
-            // ignore
+
         }
     }
 

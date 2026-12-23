@@ -8,6 +8,8 @@ import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.roundToLong
 
+/** 格式化 */
+
 object Fmt {
 
     fun today(): String = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).format(Date())

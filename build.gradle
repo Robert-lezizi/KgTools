@@ -1,6 +1,5 @@
 buildscript {
     repositories {
-        // 国内镜像优先，显著加速依赖下载（可用时自动回退官方源）
         maven { url 'https://maven.aliyun.com/repository/google' }
         maven { url 'https://maven.aliyun.com/repository/public' }
         maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
