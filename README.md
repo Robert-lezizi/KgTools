@@ -6,11 +6,11 @@
 - 包名：`com.mchx.kgtools`
 - 当前版本：1.3.1（versionCode 15）
 - 最低系统：Android 7.0（API 24）
--技术栈：Kotlin+XML/ViewBinding+OkHttp+Gson+WorkManager+AlarmManager
+- 技术栈：Kotlin + XML/ViewBinding + OkHttp + Gson + WorkManager + AlarmManager
 
 ## 下载
 
-在 [释放](https://github.com/Robert-lezizi/KgTools/releases) 页面下载最新版 APK 安装即可。
+在 [Releases](https://github.com/Robert-lezizi/KgTools/releases) 页面下载最新版 APK 安装即可。
 
 ## 功能
 
@@ -59,69 +59,69 @@
 
 环境要求：
 
--JDK17
--Android SDK平台36
+- JDK 17
+- Android SDK Platform 36
 - Gradle 8.14.3（AGP 8.13.2、Kotlin 2.4.21，仓库自带 wrapper）
 
-```猛击
+```bash
 # 在 local.properties 中配置 SDK 路径（该文件不入库）
-#sdk.dir=/path/to/android-sdk
+# sdk.dir=/path/to/android-sdk
 
-./gradlew装配释放
+./gradlew assembleRelease
 ```
 
 产物路径：`app/build/outputs/apk/release/app-release.apk`
 
-###释放签名
+### Release 签名
 
-签名文件与密码保存在作者本机的 `local.properties` 与 `密钥库/` 中，**均不入库**。Clone 本仓库后不带签名文件也能直接构建，此时 release 包自动退回 debug 签名；如需用自己的签名发版，在 `local.properties` 中配置：
+签名文件与密码保存在作者本机的 `local.properties` 与 `keystore/` 中，**均不入库**。Clone 本仓库后不带签名文件也能直接构建，此时 release 包自动退回 debug 签名；如需用自己的签名发版，在 `local.properties` 中配置：
 
-```属性
-release_STORE_FILE=../keystore/你的签名.JKS
+```properties
+RELEASE_STORE_FILE=../keystore/你的签名.jks
 RELEASE_STORE_PASSWORD=你的密码
 RELEASE_KEY_ALIAS=你的别名
 RELEASE_KEY_PASSWORD=你的密码
 ```
 
-##目录结构
+## 目录结构
 
 ```
-app/src/main/java/com/MCHX/kgtools/
+app/src/main/java/com/mchx/kgtools/
 ├── KgApp.kt                  Application 入口
-├--数据/
+├── data/
 │   ├── Models.kt             数据模型与查寝记录解析
 │   ├── SchoolModels.kt       学期 / 校历 / 排课 / 通讯录数据模型
 │   ├── Prefs.kt              加密本地存储
 │   ├── Jwt.kt                解析 JWT 过期时间
-│├--KgApi.kt网络接口封装
-│├--SessionManager.kt令牌缓存与自动重登
+│   ├── KgApi.kt              网络接口封装
+│   ├── SessionManager.kt     Token 缓存与自动重登
 │   ├── Repository.kt         业务聚合（楼栋房间聚合、班级过滤）
 │   ├── SchoolRepository.kt   课表状态、校历网格、通讯录分组与搜索
-│└--NullSafeTypeAdapterFactory.kt Gson空值兜底
+│   └── NullSafeTypeAdapterFactory.kt  Gson 空值兜底
 ├── work/
 │   ├── Notifier.kt           查寝成绩通知 / 登录失效通知
 │   ├── Scheduler.kt          自定义时间的精确闹钟 + 备份任务 + 每小时兜底
 │   ├── DormCheckWorker.kt    后台拉取并推送
-│├--AlarmReceiver.kt闹钟触发
+│   ├── AlarmReceiver.kt      闹钟触发
 │   └── BootReceiver.kt       开机 / 更新时间后重建闹钟
-├-ui/
-│├--SplashActivity.kt
-│├--LoginActivity.kt
-│├--SetupActivity.kt
-│├--MainActivity.kt
+├── ui/
+│   ├── SplashActivity.kt
+│   ├── LoginActivity.kt
+│   ├── SetupActivity.kt
+│   ├── MainActivity.kt
 │   ├── UpdateCenter.kt       应用内更新检查、下载与安装界面逻辑
-│├--AboutActivity.kt关于页
-│├--dorm/DormFragment.kt
-│├--klass/ClassFragment.kt
-│├--Leave/LeaveFragment.kt+LeaveAdapter.kt
-│├--school/ScheduleActivity.kt今日课表
-│├--school/CalendarActivity.kt校历(学期周网格+学期转换)
+│   ├── AboutActivity.kt      关于页
+│   ├── dorm/DormFragment.kt
+│   ├── klass/ClassFragment.kt
+│   ├── leave/LeaveFragment.kt + LeaveAdapter.kt
+│   ├── school/ScheduleActivity.kt   今日课表
+│   ├── school/CalendarActivity.kt   校历（学期周网格 + 学期切换）
 │   ├── school/ContactsActivity.kt   通讯录（部门分组 + 搜索）
-│└--profile/ProfileFragment.kt
+│   └── profile/ProfileFragment.kt
 └── util/
     ├── Fmt.kt                日期、分数、自然排序
     ├── Dates.kt              年月日与教学周、星期换算
-└--KeepAlive.kt系统设置页跳转
+    └── KeepAlive.kt          系统设置页跳转
 ```
 
 ## 使用提示
@@ -143,13 +143,13 @@ app/src/main/java/com/MCHX/kgtools/
 
 ## 免责声明
 
- 学生搜索需输入关键字，默认不展示全校学生名单；部门分组可折叠 / 展开。 本项目为个人学习 Android 开发的练习作品，与学校官方无任何关联，不代表学校立场。
+- 本项目为个人学习 Android 开发的练习作品，与学校官方无任何关联，不代表学校立场。
 - **本项目的所有数据与接口均来自学校官方移动端**，项目本身不生产、不存储、不上传任何数据到第三方服务器，仅用于查询**使用者本人**的查寝、请假等信息。
 - 请勿将本项目用于批量查询他人信息、爬取数据或其他违反学校规定及法律法规的用途。
 - **因使用本工具所产生的一切违法行为及相应法律责任，均由使用者本人承担，与作者无关。**
 - 使用本项目产生的任何后果由使用者自行承担，作者不提供任何形式的担保。
 - 如有侵权，请联系删除。
 
-##许可证
+## License
 
-本项目采用 [MIT](许可证) 开源
+[MIT](LICENSE)
