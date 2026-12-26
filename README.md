@@ -138,7 +138,8 @@ app/src/main/java/com/MCHX/kgtools/
 - 卸载 App 或「退出登录」会清除全部本地登录信息。
 
 ## 开源致谢
--安卓应用内更新参考：[IAmKings/ReleaseKite](https://github.com/IAmKings/ReleaseKite)
+
+- 安卓应用内更新参考：[IAmKings/ReleaseKite](https://github.com/IAmKings/ReleaseKite)
 
 ## 免责声明
 
