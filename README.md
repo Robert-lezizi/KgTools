@@ -4,7 +4,7 @@
 
 - 应用名称：科工助手
 - 包名：`com.mchx.kgtools`
-- 当前版本：1.2.2（versionCode 13）
+- 当前版本：1.3.0（versionCode 14）
 - 最低系统：Android 7.0（API 24）
 - 技术栈：Kotlin + XML/ViewBinding + OkHttp + Gson + WorkManager + AlarmManager
 
@@ -60,8 +60,8 @@
 环境要求：
 
 - JDK 17
-- Android SDK Platform 34、Build-Tools 34.0.0
-- Gradle 8.5（AGP 8.2.2，仓库自带 wrapper）
+- Android SDK Platform 36
+- Gradle 8.14.3（AGP 8.13.2、Kotlin 2.4.21，仓库自带 wrapper）
 
 ```bash
 # 在 local.properties 中配置 SDK 路径（该文件不入库）
@@ -87,7 +87,7 @@ RELEASE_KEY_PASSWORD=你的密码
 
 ```
 app/src/main/java/com/mchx/kgtools/
-├── KgApp.kt                  Application，创建通知渠道
+├── KgApp.kt                  Application 入口
 ├── data/
 │   ├── Models.kt             数据模型与查寝记录解析
 │   ├── SchoolModels.kt       学期 / 校历 / 排课 / 通讯录数据模型
@@ -97,8 +97,7 @@ app/src/main/java/com/mchx/kgtools/
 │   ├── SessionManager.kt     Token 缓存与自动重登
 │   ├── Repository.kt         业务聚合（楼栋房间聚合、班级过滤）
 │   ├── SchoolRepository.kt   课表状态、校历网格、通讯录分组与搜索
-│   ├── NullSafeTypeAdapterFactory.kt  Gson 空值兜底
-│   └── UpdateChecker.kt      版本检测与语义化版本比较
+│   └── NullSafeTypeAdapterFactory.kt  Gson 空值兜底
 ├── work/
 │   ├── Notifier.kt           查寝成绩通知 / 登录失效通知
 │   ├── Scheduler.kt          自定义时间的精确闹钟 + 备份任务 + 每小时兜底
@@ -110,7 +109,7 @@ app/src/main/java/com/mchx/kgtools/
 │   ├── LoginActivity.kt
 │   ├── SetupActivity.kt
 │   ├── MainActivity.kt
-│   ├── UpdatePrompt.kt       提示弹窗
+│   ├── UpdateCenter.kt       应用内更新检查、下载与安装界面逻辑
 │   ├── AboutActivity.kt      关于页
 │   ├── dorm/DormFragment.kt
 │   ├── klass/ClassFragment.kt

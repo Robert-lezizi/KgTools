@@ -17,13 +17,13 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.mchx.kgtools.R
 import com.mchx.kgtools.data.Prefs
-import com.mchx.kgtools.data.UpdateChecker
 import com.mchx.kgtools.databinding.ActivityMainBinding
 import com.mchx.kgtools.ui.dorm.DormFragment
 import com.mchx.kgtools.ui.klass.ClassFragment
 import com.mchx.kgtools.ui.leave.LeaveFragment
 import com.mchx.kgtools.ui.profile.ProfileFragment
 import com.mchx.kgtools.work.Scheduler
+import io.github.releasekite.ReleaseKite
 import kotlinx.coroutines.launch
 
 /** 主界面 */
@@ -32,6 +32,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var prefs: Prefs
+    private lateinit var updateCenter: UpdateCenter
 
     private val dormFragment = DormFragment()
     private val classFragment = ClassFragment()
@@ -70,27 +71,26 @@ class MainActivity : AppCompatActivity() {
         Scheduler.catchUp(this)
         requestNotificationPermission()
         promptExactAlarmIfNeeded()
-        checkUpdateSilently()
+
+        updateCenter = UpdateCenter(this)
+        updateCenter.attach()
+        if (ReleaseKite.isInitialized()) ReleaseKite.manager.onAppEntered()
     }
 
-    private fun checkUpdateSilently() {
-        if (!prefs.shouldCheckUpdate()) return
-        if (!UpdateChecker.isConfigured()) return
-        lifecycleScope.launch {
-            val result = UpdateChecker.check()
-            prefs.lastUpdateCheckAt = System.currentTimeMillis()
-            if (result is UpdateChecker.Result.Found) {
-                if (prefs.skippedUpdateVersion == result.info.version) return@launch
-                UpdatePrompt.show(this@MainActivity, result.info) {
-                    prefs.skippedUpdateVersion = result.info.version
-                }
-            }
-        }
+    override fun onStart() {
+        super.onStart()
+        if (ReleaseKite.isInitialized()) ReleaseKite.onForeground()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (ReleaseKite.isInitialized()) ReleaseKite.onBackground()
     }
 
     override fun onResume() {
         super.onResume()
 
+        if (ReleaseKite.isInitialized()) ReleaseKite.manager.onAppResumed()
         Scheduler.scheduleAll(this)
         Scheduler.ensurePeriodic(this)
         Scheduler.catchUp(this)

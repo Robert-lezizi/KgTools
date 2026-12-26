@@ -105,17 +105,6 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_NOTIFY_DENIED_PROMPTED, false)
         set(value) = sp.edit().putBoolean(KEY_NOTIFY_DENIED_PROMPTED, value).apply()
 
-    var lastUpdateCheckAt: Long
-        get() = sp.getLong(KEY_LAST_UPDATE_CHECK, 0L)
-        set(value) = sp.edit().putLong(KEY_LAST_UPDATE_CHECK, value).apply()
-
-    var skippedUpdateVersion: String
-        get() = sp.getString(KEY_SKIPPED_UPDATE, "").orEmpty()
-        set(value) = sp.edit().putString(KEY_SKIPPED_UPDATE, value).apply()
-
-    fun shouldCheckUpdate(now: Long = System.currentTimeMillis()): Boolean =
-        now - lastUpdateCheckAt > UPDATE_CHECK_INTERVAL
-
     fun notifyHour(session: Int): Int = if (session == 1) morningHour else afternoonHour
 
     fun notifyMinute(session: Int): Int = if (session == 1) morningMinute else afternoonMinute
@@ -227,11 +216,6 @@ class Prefs(context: Context) {
         const val KEY_SCHEDULED_AFTERNOON = "scheduled_afternoon"
         const val KEY_EXACT_ALARM_PROMPTED = "exact_alarm_prompted"
         const val KEY_NOTIFY_DENIED_PROMPTED = "notify_denied_prompted"
-        const val KEY_LAST_UPDATE_CHECK = "last_update_check"
-        const val KEY_SKIPPED_UPDATE = "skipped_update"
-
-        const val UPDATE_CHECK_INTERVAL = 24L * 60 * 60 * 1000
-
         const val DEFAULT_MORNING_HOUR = 10
         const val DEFAULT_MORNING_MINUTE = 10
         const val DEFAULT_AFTERNOON_HOUR = 16
