@@ -98,7 +98,7 @@ class AboutActivity : AppCompatActivity() {
         else -> getString(R.string.about_check_update_idle)
     }
 
-    /** ReleaseKite 的下载目录：cacheDir/releasekite/updates */
+    /** 下载目录 */
     private fun updateDir(): File = File(cacheDir, "releasekite/updates")
 
     private fun refreshCacheRow() {

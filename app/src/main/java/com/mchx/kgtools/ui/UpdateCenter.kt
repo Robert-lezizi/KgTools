@@ -23,17 +23,16 @@ import io.github.releasekite.core.UpdateUiState
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-/**
- * 更新弹窗控制器：只消费 ReleaseKite 的全局状态（UpdateUiState），
- * 自身不维护任何更新状态机，Activity 进入前台时跟随状态刷新。
- */
 class UpdateCenter(private val activity: AppCompatActivity) {
 
     private var dialog: Dialog? = null
     private var binding: DialogUpdateBinding? = null
     private var dialogVersion: String = ""
+    private var promptedVersion: String = ""
+    private var lastResult: UpdatePhase? = null
+    private var hiddenKind: kotlin.reflect.KClass<*>? = null
 
-    /** 绑定状态流；只在 Activity 可见时接收，避免多页面同时弹窗 */
+    /** 状态绑定 */
     fun attach() {
         if (!ReleaseKite.isInitialized()) return
         activity.lifecycleScope.launch {
@@ -44,8 +43,19 @@ class UpdateCenter(private val activity: AppCompatActivity) {
     }
 
     private fun render(state: UpdateUiState) {
-        when (val phase = state.phase) {
-            is UpdatePhase.Available -> showAvailable(phase.info, phase.forced)
+        val phase = state.phase
+        if (phase is UpdatePhase.Checking) lastResult = null
+        if (hiddenKind != null) {
+            if (hiddenKind == phase::class) return
+            hiddenKind = null
+        }
+        when (phase) {
+            is UpdatePhase.Available -> {
+                val manual = phase.trigger == UpdateTrigger.MANUAL
+                if (!phase.forced && !manual && phase.info.versionName == promptedVersion) return
+                promptedVersion = phase.info.versionName
+                showAvailable(phase.info, phase.forced)
+            }
             is UpdatePhase.Downloading -> showDownloading(phase)
             is UpdatePhase.Verifying -> showVerifying(phase.info)
             is UpdatePhase.NeedInstallPermission -> showNeedPermission(phase.info)
@@ -53,11 +63,17 @@ class UpdateCenter(private val activity: AppCompatActivity) {
             is UpdatePhase.DownloadFailed -> showFailed(phase)
             is UpdatePhase.UpToDate -> {
                 close()
-                if (phase.trigger == UpdateTrigger.MANUAL) toast(R.string.update_latest)
+                if (phase.trigger == UpdateTrigger.MANUAL && phase != lastResult) {
+                    lastResult = phase
+                    toast(R.string.update_latest)
+                }
             }
             is UpdatePhase.CheckFailed -> {
                 close()
-                if (phase.trigger == UpdateTrigger.MANUAL) toast(failureText(phase.failure))
+                if (phase.trigger == UpdateTrigger.MANUAL && phase != lastResult) {
+                    lastResult = phase
+                    toast(failureText(phase.failure))
+                }
             }
             else -> close()
         }
@@ -104,7 +120,7 @@ class UpdateCenter(private val activity: AppCompatActivity) {
             actionText = null,
             onAction = null,
             laterText = R.string.update_action_hide,
-            onLater = { close() },
+            onLater = { hide(UpdatePhase.Downloading::class) },
             cancelable = true,
         )
         showDialog()
@@ -121,7 +137,7 @@ class UpdateCenter(private val activity: AppCompatActivity) {
             actionText = null,
             onAction = null,
             laterText = R.string.update_action_hide,
-            onLater = { close() },
+            onLater = { hide(UpdatePhase.Verifying::class) },
             cancelable = true,
         )
         showDialog()
@@ -188,8 +204,6 @@ class UpdateCenter(private val activity: AppCompatActivity) {
         )
         showDialog()
     }
-
-    // ── 弹窗骨架 ────────────────────────────────────────────────
 
     private fun ensure(info: UpdateInfo, forced: Boolean): DialogUpdateBinding? {
         if (activity.isFinishing || activity.isDestroyed) return null
@@ -265,6 +279,11 @@ class UpdateCenter(private val activity: AppCompatActivity) {
         if (!d.isShowing) runCatching { d.show() }
     }
 
+    private fun hide(kind: kotlin.reflect.KClass<*>) {
+        hiddenKind = kind
+        close()
+    }
+
     private fun close() {
         val d = dialog
         dialog = null
@@ -272,8 +291,6 @@ class UpdateCenter(private val activity: AppCompatActivity) {
         dialogVersion = ""
         if (d != null && d.isShowing) runCatching { d.dismiss() }
     }
-
-    // ── 文案 ────────────────────────────────────────────────────
 
     private fun failureText(failure: UpdateFailure): String = activity.getString(
         when (failure) {
@@ -319,7 +336,7 @@ class UpdateCenter(private val activity: AppCompatActivity) {
 
     private fun dp(value: Int): Int = (value * activity.resources.displayMetrics.density).toInt()
 
-    /** 把 Release 正文里的轻量 Markdown 去掉，避免弹窗里出现一堆符号 */
+    /** 文案整理 */
     private fun pretty(text: String): String = text
         .replace("\r\n", "\n")
         .replace(Regex("(?m)^#{1,6}\\s*"), "")

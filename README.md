@@ -4,7 +4,7 @@
 
 - 应用名称：科工助手
 - 包名：`com.mchx.kgtools`
-- 当前版本：1.3.0（versionCode 14）
+- 当前版本：1.3.1（versionCode 15）
 - 最低系统：Android 7.0（API 24）
 -技术栈：Kotlin+XML/ViewBinding+OkHttp+Gson+WorkManager+AlarmManager
 

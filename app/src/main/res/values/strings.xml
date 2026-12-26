@@ -231,7 +231,6 @@
     <string name="about_clear_apk">更新包缓存</string>
     <string name="about_cache_empty">无</string>
     <string name="about_cache_cleared">已清理更新包缓存</string>
-    <string name="about_update_hint">更新走 GitHub Releases：先直连，失败自动切换加速节点；安装包分段下载、断点续传并做 SHA-256 校验。整个流程不需要任何中转服务器，发布 Release 即可推送到所有用户。</string>
 
     <string name="update_badge_force">强制更新</string>
     <string name="update_dialog_title">发现新版本 v%1$s</string>

@@ -14,7 +14,7 @@ class KgApp : Application() {
         initUpdater()
     }
 
-    /** 初始化 ReleaseKite：仓库、资产命名与大陆可用下载节点 */
+    /** 更新初始化 */
     private fun initUpdater() {
         runCatching {
             ReleaseKite.initialize(
