@@ -1,6 +1,8 @@
 package com.mchx.kgtools.data
 
 import android.content.Context
+import com.mchx.kgtools.core.ApiException
+import com.mchx.kgtools.modules.auth.api.AuthApi
 
 /** 登录态 */
 
@@ -23,11 +25,11 @@ class SessionManager(context: Context) {
         val account = prefs.account
         val password = prefs.password
         if (account.isBlank() || password.isBlank()) {
-            throw KgApi.ApiException(401, "登录状态已失效，请重新登录", true)
+            throw ApiException(401, "登录状态已失效，请重新登录", true)
         }
-        val data = KgApi.login(account, password)
+        val data = AuthApi.login(account, password)
         if (data.token.isBlank()) {
-            throw KgApi.ApiException(401, "自动登录失败，请重新登录", true)
+            throw ApiException(401, "自动登录失败，请重新登录", true)
         }
         prefs.token = data.token
         prefs.tokenExp = Jwt.exp(data.token).takeIf { it > 0L }

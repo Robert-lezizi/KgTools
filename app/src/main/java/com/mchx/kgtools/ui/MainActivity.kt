@@ -18,10 +18,11 @@ import androidx.lifecycle.lifecycleScope
 import com.mchx.kgtools.R
 import com.mchx.kgtools.data.Prefs
 import com.mchx.kgtools.databinding.ActivityMainBinding
-import com.mchx.kgtools.ui.dorm.DormFragment
-import com.mchx.kgtools.ui.klass.ClassFragment
-import com.mchx.kgtools.ui.leave.LeaveFragment
-import com.mchx.kgtools.ui.profile.ProfileFragment
+import com.mchx.kgtools.modules.dormscore.ui.DormFragment
+import com.mchx.kgtools.modules.classdorm.ui.ClassFragment
+import com.mchx.kgtools.modules.classleave.ui.LeaveFragment
+import com.mchx.kgtools.modules.profile.ui.ProfileFragment
+import com.mchx.kgtools.modules.update.ui.UpdateCenter
 import com.mchx.kgtools.work.Scheduler
 import io.github.releasekite.ReleaseKite
 import kotlinx.coroutines.launch

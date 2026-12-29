@@ -39,6 +39,7 @@ object KeepAlive {
         return false
     }
 
+    @Suppress("DEPRECATION")
     fun isBackgroundRunAllowed(context: Context): Boolean? {
         val manager = context.getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager
             ?: return null

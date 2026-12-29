@@ -23,7 +23,7 @@
         android:theme="@style/Theme.KgTools">
 
         <activity
-            android:name=".ui.SplashActivity"
+            android:name=".modules.auth.ui.SplashActivity"
             android:exported="true"
             android:theme="@style/Theme.KgTools.Splash">
             <intent-filter>
@@ -33,29 +33,46 @@
         </activity>
 
         <activity
-            android:name=".ui.LoginActivity"
+            android:name=".modules.auth.ui.LoginActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".ui.SetupActivity"
+            android:name=".modules.setup.ui.SetupActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ui.school.ScheduleActivity"
+            android:name=".modules.schedule.ui.ScheduleActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ui.school.CalendarActivity"
+            android:name=".modules.calendar.ui.CalendarActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ui.school.ContactsActivity"
+            android:name=".modules.contacts.ui.ContactsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".ui.AboutActivity"
+            android:name=".modules.evaluation.ui.EvaluationActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".modules.evaluation.ui.EvaluationFormActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".modules.leaveapply.ui.LeaveRecordActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".modules.leaveapply.ui.LeaveApplyActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".modules.about.ui.AboutActivity"
             android:exported="false" />
 
         <activity

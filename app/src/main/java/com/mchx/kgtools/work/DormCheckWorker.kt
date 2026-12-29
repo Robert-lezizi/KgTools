@@ -9,9 +9,9 @@ import androidx.work.ForegroundInfo
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.mchx.kgtools.R
-import com.mchx.kgtools.data.KgApi
+import com.mchx.kgtools.core.ApiException
 import com.mchx.kgtools.data.Prefs
-import com.mchx.kgtools.data.Repository
+import com.mchx.kgtools.modules.dormscore.api.DormService
 import com.mchx.kgtools.util.Fmt
 
 /** 查寝巡检 */
@@ -87,7 +87,7 @@ class DormCheckWorker(
 
         return try {
             val roomId = prefs.roomId
-            val records = Repository(applicationContext).dormRecords()
+            val records = DormService(applicationContext).dormRecords()
             val record = records.firstOrNull {
                 it.roomId == roomId && it.session == session && it.dateOnly == today
             }
@@ -112,7 +112,7 @@ class DormCheckWorker(
                     retryOrGiveUp(prefs, session)
                 }
             }
-        } catch (e: KgApi.ApiException) {
+        } catch (e: ApiException) {
             if (e.auth) {
                 mark(prefs, session, "登录已过期，请重新登录")
                 Notifier.notifyAuthExpired(applicationContext)

@@ -1,6 +1,7 @@
 package com.mchx.kgtools
 
 import android.app.Application
+import com.mchx.kgtools.core.ModuleRegistry
 import com.mchx.kgtools.work.Notifier
 import io.github.releasekite.ReleaseKite
 import io.github.releasekite.core.ReleaseKiteConfig
@@ -10,6 +11,7 @@ import io.github.releasekite.core.ReleaseKiteConfig
 class KgApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        ModuleRegistry.init(this)
         Notifier.ensureChannels(this)
         initUpdater()
     }
